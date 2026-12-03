@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101116" />
+  <meta name="description" content="GlucoVision AI — an academic research prototype for interpretable glucose forecasting." />
+  <title>GlucoVision AI — Your glucose, in focus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./config.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="GlucoVision home">
+        <span class="brand-mark">GV</span>
+        <span class="brand-copy"><strong>GlucoVision</strong><small>AI HEALTH INSIGHTS</small></span>
+      </a>
+
+      <div class="side-section-title">WORKSPACE</div>
+      <div class="source-switch" role="group" aria-label="Data source">
+        <button class="source-option active" data-source="sample" type="button"><span class="source-dot"></span>Use sample dataset</button>
+        <button class="source-option" data-source="upload" type="button"><span class="source-dot"></span>Upload my CSV</button>
+      </div>
+
+      <div class="upload-area" id="uploadArea" hidden>
+        <label class="upload-drop" for="csvFile">
+          <span class="upload-icon">↑</span>
+          <strong>Choose CGM CSV</strong>
+          <small>CSV file · at least 80 readings</small>
+        </label>
+        <input id="csvFile" type="file" accept=".csv,text/csv" hidden />
+        <div class="file-name" id="fileName">No file selected</div>
+        <div class="mapping-fields" id="mappingFields" hidden>
+          <label>Timestamp column<select id="timeCol"></select></label>
+          <label>Glucose column (mg/dL)<select id="glucoseCol"></select></label>
+          <label>Insulin column <span class="optional">optional</span><select id="insulinCol"></select></label>
+          <label>Carbohydrate column <span class="optional">optional</span><select id="carbsCol"></select></label>
+        </div>
+      </div>
+
+      <label class="field-label" for="interval">CGM sampling interval</label>
+      <select class="control" id="interval">
+        <option value="5">5 minutes</option>
+        <option value="10">10 minutes</option>
+        <option value="15">15 minutes</option>
+      </select>
+
+      <label class="field-label" for="model">Forecasting model</label>
+      <select class="control" id="model">
+        <option>Random Forest</option>
+        <option>Extra Trees</option>
+        <option>Gradient Boosting</option>
+      </select>
+      <p class="model-note">Gradient Boosting uses scikit-learn's HistGradientBoostingRegressor implementation.</p>
+
+      <div class="side-divider"></div>
+      <div class="side-section-title">REFERENCE THRESHOLDS</div>
+      <div class="threshold-card">
+        <div class="threshold-row"><span class="threshold-indicator low"></span><span>Low threshold</span><strong>70 <small>mg/dL</small></strong></div>
+        <div class="threshold-row"><span class="threshold-indicator high"></span><span>High threshold</span><strong>180 <small>mg/dL</small></strong></div>
+      </div>
+      <p class="sidebar-foot">VVIT · Department of AI &amp; ML<br />Academic research prototype</p>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="mobile-header">
+        <a class="brand compact" href="#overview"><span class="brand-mark">GV</span><span class="brand-copy"><strong>GlucoVision</strong><small>AI HEALTH INSIGHTS</small></span></a>
+        <button class="menu-button" id="menuButton" aria-label="Toggle settings" aria-expanded="false">☰</button>
+      </header>
+
+      <div class="page-wrap">
+        <section class="hero-section">
+          <div>
+            <div class="eyebrow">PERSONAL HEALTH ANALYTICS</div>
+            <h1>Your glucose,<br class="mobile-break" /> in focus.</h1>
+            <p class="hero-subtitle">A clearer view of glucose patterns, model forecasts and research insights.</p>
+          </div>
+          <div class="workspace-pill"><span class="live-dot"></span> MODEL WORKSPACE</div>
+        </section>
+
+        <div class="safety-banner">
+          <span class="safety-symbol">!</span>
+          <p><strong>Research prototype only — not a medical device.</strong> Predictions and alerts must not be used to make insulin, food or treatment decisions. Follow your clinician's care plan and prescribed monitoring method.</p>
+        </div>
+        <div class="mode-line" id="modeLine">DEMO MODE · Generated sample data, not a real patient's CGM record.</div>
+
+        <section class="section-block" id="glucose-overview">
+          <div class="section-heading">
+            <div><div class="eyebrow">PERSONAL OVERVIEW</div><h2>Glucose overview</h2></div>
+            <div class="updated-pill"><span class="live-dot"></span><span id="updatedAt">Waiting for analysis</span></div>
+          </div>
+
+          <div class="overview-grid">
+            <article class="panel current-panel">
+              <div class="card-topline"><div><div class="eyebrow">CURRENT GLUCOSE</div><p class="muted">Latest available reading</p></div><span class="mini-icon mint">⌁</span></div>
+              <div class="current-value-line"><strong id="currentValue">—</strong><span>mg/dL</span></div>
+              <div class="status-chip neutral" id="currentStatus">Awaiting data</div>
+              <div class="chart-heading"><span>Recent CGM history</span><span>Last 180 readings</span></div>
+              <div class="chart-frame" id="glucoseChart" role="img" aria-label="Recent glucose readings chart"><div class="chart-placeholder">Run an analysis to display the glucose trend.</div></div>
+              <div class="chart-legend"><span><i class="legend-line"></i>CGM glucose</span><span><i class="legend-band"></i>70–180 mg/dL reference band</span></div>
+            </article>
+
+            <div class="overview-side">
+              <article class="metric-card purple-card"><div class="eyebrow">TIME IN RANGE</div><div class="metric-number" id="timeInRange">—<small>%</small></div><div class="metric-caption">Readings between 70–180 mg/dL</div><div class="progress-track"><span id="tirProgress"></span></div></article>
+              <article class="metric-card blue-card"><div class="eyebrow">MEAN GLUCOSE</div><div class="metric-number" id="meanGlucose">—<small>mg/dL</small></div><div class="metric-caption">Average of available readings</div></article>
+              <article class="metric-card amber-card"><div class="eyebrow">ESTIMATED GMI</div><div class="metric-number" id="gmi">—<small>%</small></div><div class="metric-caption">Calculated from mean glucose</div></article>
+            </div>
+          </div>
+
+          <article class="panel range-panel">
+            <div class="range-copy"><div class="eyebrow">EXPLORE GLUCOSE RANGES</div><h3>Focus on a specific range</h3><p class="muted">Filter the uploaded readings using the project's reference thresholds.</p></div>
+            <div class="range-controls"><label for="rangeSelect">Glucose range</label><select class="control" id="rangeSelect"><option>All readings</option><option>Below 70 mg/dL</option><option>70–99 mg/dL</option><option>100–139 mg/dL</option><option>140–180 mg/dL</option><option>Above 180 mg/dL</option><option>Custom range</option></select><div class="custom-range" id="customRange" hidden><input id="customLow" type="number" min="40" max="299" value="70" aria-label="Custom range minimum"><span>to</span><input id="customHigh" type="number" min="41" max="300" value="180" aria-label="Custom range maximum"><span>mg/dL</span></div></div>
+            <div class="range-result"><strong id="rangeCount">—</strong><span>readings in selection</span><b id="rangePercent">—</b><small>of dataset</small></div>
+          </article>
+        </section>
+
+        <section class="section-block" id="forecast">
+          <div class="section-heading"><div><div class="eyebrow">PREDICTIVE INSIGHTS</div><h2>Forecast outlook</h2></div><div class="model-tag" id="modelTag">MODEL · 5-MIN CGM</div></div>
+          <div class="forecast-grid">
+            <article class="forecast-card forecast-blue"><div class="forecast-top"><span>30-MINUTE FORECAST</span><span>↗</span></div><div class="forecast-number" id="forecast30">—<small>mg/dL</small></div><div class="forecast-status" id="forecast30Status">Awaiting analysis</div><div class="forecast-divider"></div><div class="forecast-metrics"><span>RMSE <b id="rmse30">—</b></span><span>MAE <b id="mae30">—</b></span></div></article>
+            <article class="forecast-card forecast-pink"><div class="forecast-top"><span>60-MINUTE FORECAST</span><span>↗</span></div><div class="forecast-number" id="forecast60">—<small>mg/dL</small></div><div class="forecast-status" id="forecast60Status">Awaiting analysis</div><div class="forecast-divider"></div><div class="forecast-metrics"><span>RMSE <b id="rmse60">—</b></span><span>MAE <b id="mae60">—</b></span></div></article>
+            <article class="panel snapshot-card"><div class="snapshot-star">✦</div><div class="eyebrow">GLUCOSE SNAPSHOT</div><h3>Patterns over time</h3><p>Forecasts are generated from the selected model and available CGM, insulin, carbohydrate and time-based inputs.</p><div class="snapshot-bottom"><span>Readings analyzed</span><strong id="readingCount">—</strong></div></article>
+          </div>
+          <div class="alert-strip" id="alertStrip"><span class="alert-mark">i</span><span>Forecast flags will appear here after analysis. They are research indicators, not treatment advice.</span></div>
+        </section>
+
+        <section class="section-block" id="transparency">
+          <div class="section-heading"><div><div class="eyebrow">MODEL TRANSPARENCY</div><h2>What influences the forecast?</h2></div><span class="model-tag">FEATURE IMPORTANCE</span></div>
+          <article class="panel feature-panel"><div class="feature-title"><span class="feature-icon">✧</span><div><h3>Top model features</h3><p class="muted">Relative feature importance from the selected tree-based model. Importance does not imply causation.</p></div></div><div id="featureList" class="feature-list"><div class="empty-state">Feature importance will appear after analysis.</div></div><div class="note-line">This is model feature importance, not SHAP. SHAP-based explanations are part of the proposed research scope and are not implemented in this prototype.</div></article>
+        </section>
+
+        <section class="section-block" id="evaluation">
+          <div class="section-heading"><div><div class="eyebrow">MODEL PERFORMANCE</div><h2>Model evaluation</h2></div><span class="model-tag">CHRONOLOGICAL HOLDOUT</span></div>
+          <article class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Forecast horizon</th><th>RMSE (mg/dL)</th><th>MAE (mg/dL)</th><th>Alert precision</th><th>Alert sensitivity</th><th>Alert F1</th></tr></thead><tbody id="metricsBody"><tr><td colspan="6" class="table-empty">Run an analysis to calculate evaluation metrics.</td></tr></tbody></table></div><p class="table-note">Evaluation uses a chronological 80/20 split. Alert precision, sensitivity and F1 classify predicted values outside the 70–180 mg/dL reference band. These metrics do not establish clinical safety.</p></article>
+        </section>
+
+        <section class="section-block" id="records">
+          <div class="section-heading"><div><div class="eyebrow">DATA PREVIEW</div><h2>Recent CGM records</h2></div><button class="text-button" id="toggleRecords" type="button">View records <span>＋</span></button></div>
+          <article class="panel records-panel" id="recordsPanel" hidden><div class="table-scroll"><table><thead><tr><th>Timestamp</th><th>Glucose</th><th>Insulin</th><th>Carbohydrates</th></tr></thead><tbody id="recordsBody"><tr><td colspan="4" class="table-empty">No records available.</td></tr></tbody></table></div></article>
+        </section>
+
+        <footer class="footer"><div class="footer-brand"><span class="brand-mark small">GV</span><div><strong>GlucoVision AI</strong><small>YOUR HEALTH, IN CLEARER FOCUS</small></div></div><p>VVIT · Department of Artificial Intelligence &amp; Machine Learning<br />Academic research prototype · Not for clinical decision-making</p><a href="#overview">Back to top ↑</a></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="loading-overlay" id="loadingOverlay" hidden><div class="loader-card"><span class="loader"></span><strong>Analyzing glucose data</strong><small>Preparing features and evaluating forecasting models…</small></div></div>
+  <script src="./app.js"></script>
+</body>
+</html>
