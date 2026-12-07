@@ -13,6 +13,19 @@
   <script src="./config.js"></script>
 </head>
 <body>
+
+  <section class="auth-screen" id="authScreen" aria-label="GlucoVision demo sign in">
+    <div class="auth-card">
+      <div class="auth-brand"><span class="brand-mark">GV</span><div><strong>GlucoVision AI</strong><small>YOUR HEALTH, IN CLEARER FOCUS</small></div></div>
+      <div class="auth-eyebrow">WELCOME TO GLUCOVISION</div>
+      <h1 id="authTitle">Your glucose journey,<br>made clearer.</h1>
+      <p class="auth-intro" id="authIntro">Sign in with a phone number or continue as a guest to explore the research dashboard.</p>
+      <form id="phoneForm" class="auth-form"><label for="phoneNumber">Mobile number</label><div class="phone-input"><span>+91</span><input id="phoneNumber" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit number" pattern="[0-9]{10}" required></div><button class="auth-primary" type="submit">Continue with phone <span>→</span></button></form>
+      <form id="otpForm" class="auth-form" hidden><label for="otpCode">Enter demo verification code</label><input id="otpCode" class="otp-input" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code" required><p class="demo-code-note">Demo only: enter any 6 digits. No SMS is sent.</p><button class="auth-primary" type="submit">Verify &amp; enter <span>→</span></button><button class="auth-back" id="backToPhone" type="button">← Change phone number</button></form>
+      <div class="auth-divider"><span>OR</span></div><button class="auth-guest" id="guestLogin" type="button">Continue as guest <span>↗</span></button>
+      <p class="auth-disclaimer">DEMO INTERFACE · Phone verification is simulated. No account is created and no personal data is authenticated.</p>
+    </div><div class="auth-decoration"><span>✦</span><span>⌁</span><span>+</span></div>
+  </section>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#overview" aria-label="GlucoVision home">
@@ -79,7 +92,7 @@
             <h1>Your glucose,<br class="mobile-break" /> in focus.</h1>
             <p class="hero-subtitle">A clearer view of glucose patterns, model forecasts and research insights.</p>
           </div>
-          <div class="workspace-pill"><span class="live-dot"></span> MODEL WORKSPACE</div>
+          <div class="hero-actions"><div class="workspace-pill"><span class="live-dot"></span> MODEL WORKSPACE</div><button class="account-chip" id="accountChip" type="button">Guest session · Exit</button></div>
         </section>
 
         <div class="safety-banner">
@@ -87,6 +100,9 @@
           <p><strong>Research prototype only — not a medical device.</strong> Predictions and alerts must not be used to make insulin, food or treatment decisions. Follow your clinician's care plan and prescribed monitoring method.</p>
         </div>
         <div class="mode-line" id="modeLine">DEMO MODE · Generated sample data, not a real patient's CGM record.</div>
+
+        <section class="dexcom-panel" id="dexcom"><div class="dexcom-copy"><div class="eyebrow">CONNECTED GLUCOSE MONITORING</div><h2>Dexcom connection</h2><p>Connect a supported Dexcom account to bring CGM readings into your GlucoVision workspace.</p><div class="dexcom-status-row"><span class="dexcom-status-dot" id="dexcomDot"></span><strong id="dexcomStatus">Not connected</strong><span class="dexcom-demo-tag">DEMO PREVIEW</span></div><small id="dexcomSync">No device data has been synchronized.</small></div><div class="dexcom-actions"><button class="dexcom-connect" id="dexcomConnect" type="button">Preview connection <span>↗</span></button><button class="dexcom-disconnect" id="dexcomDisconnect" type="button" hidden>Disconnect demo</button></div><div class="dexcom-notice">Visual demo only: this does not connect to Dexcom, access a medical account, or retrieve live readings. Real integration requires Dexcom developer approval and secure OAuth authorization.</div></section>
+
 
         <section class="section-block" id="glucose-overview">
           <div class="section-heading">
