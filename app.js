@@ -2,8 +2,22 @@
   const API_BASE = (window.GLUCO_API_BASE || "").replace(/\/$/, "") ||
     ((location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.protocol === "file:") ? "http://127.0.0.1:8000" : "");
   const $ = (id) => document.getElementById(id);
-  const state = { source: "sample", file: null, columns: [], lastResult: null, busy: false };
+  const state = { source: "sample", file: null, columns: [], lastResult: null, busy: false, entered: false, phone: "", dexcomDemo: false };
   let toastTimer;
+
+
+  function enterWorkspace(label) {
+    state.entered = true; $("authScreen").classList.add("auth-hidden"); $("accountChip").textContent = `${label} · Exit`;
+    if (API_BASE) fetch(`${API_BASE}/api/health`).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(() => runAnalysis()).catch(() => toast("API not reachable yet. Check the backend deployment."));
+    else toast("Demo workspace opened. Configure the API URL to run analysis.");
+  }
+  $("phoneForm").addEventListener("submit", e => { e.preventDefault(); const phone=$("phoneNumber").value.trim(); if(!/^\d{10}$/.test(phone)){toast("Enter a valid 10-digit mobile number.");return;} state.phone=phone; $("phoneForm").hidden=true; $("otpForm").hidden=false; $("authTitle").innerHTML="One quick demo<br>verification step."; $("authIntro").textContent=`A real SMS will not be sent to +91 ${phone}. Enter any six digits to continue.`; $("otpCode").focus(); });
+  $("otpForm").addEventListener("submit", e => { e.preventDefault(); if(!/^\d{6}$/.test($("otpCode").value.trim())){toast("Enter any six digits for this demo.");return;} enterWorkspace(`+91 ${state.phone}`); });
+  $("backToPhone").addEventListener("click",()=>{$("otpForm").hidden=true;$("phoneForm").hidden=false;$("authTitle").innerHTML="Your glucose journey,<br>made clearer.";$("authIntro").textContent="Sign in with a phone number or continue as a guest to explore the research dashboard.";});
+  $("guestLogin").addEventListener("click",()=>enterWorkspace("Guest session"));
+  $("accountChip").addEventListener("click",()=>{state.entered=false;$("authScreen").classList.remove("auth-hidden");$("phoneForm").hidden=false;$("otpForm").hidden=true;$("phoneNumber").value="";$("otpCode").value="";$("authTitle").innerHTML="Your glucose journey,<br>made clearer.";$("authIntro").textContent="Sign in with a phone number or continue as a guest to explore the research dashboard.";});
+  $("dexcomConnect").addEventListener("click",()=>{state.dexcomDemo=true;$("dexcomDot").classList.add("connected");$("dexcomStatus").textContent="Demo connected";$("dexcomSync").textContent=`Demo connection preview · ${new Date().toLocaleString()}`;$("dexcomConnect").textContent="Demo connection active";$("dexcomDisconnect").hidden=false;toast("Demo only: no Dexcom account or live CGM data was accessed.");});
+  $("dexcomDisconnect").addEventListener("click",()=>{state.dexcomDemo=false;$("dexcomDot").classList.remove("connected");$("dexcomStatus").textContent="Not connected";$("dexcomSync").textContent="No device data has been synchronized.";$("dexcomConnect").textContent="Preview connection";$("dexcomDisconnect").hidden=true;});
 
   function toast(message) {
     const el = $("toast");
@@ -187,9 +201,5 @@
   document.addEventListener("click", e => {
     if (window.innerWidth <= 850 && !e.target.closest(".sidebar") && !e.target.closest("#menuButton")) $("sidebar").classList.remove("open");
   });
-  if (API_BASE) {
-    fetch(`${API_BASE}/api/health`).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(() => runAnalysis()).catch(() => toast("API not reachable yet. Start the backend or configure config.js."));
-  } else {
-    toast("Configure your Python API URL in config.js to enable analysis.");
-  }
+  // Dashboard API initialization occurs after demo sign-in or guest access.
 })();
