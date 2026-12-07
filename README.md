@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/35961164/README.md)
 # GlucoVision AI 2.0
 
 A standalone web application for the academic research prototype **“Interpretable TCN for Glucose Forecasting and Hypo-/Hyperglycemia Detection in Type 1 Diabetes.”** This version replaces the Streamlit UI with a responsive HTML/CSS/JavaScript frontend and a Python FastAPI backend.
